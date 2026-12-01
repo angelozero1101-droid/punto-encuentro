@@ -354,7 +354,6 @@ class AdminController extends Controller
 
     public function verComprobante(Pedido $pedido)
     {
-        // Esta respuesta solo está disponible dentro del grupo de rutas protegido para administradores.
         abort_unless(
             $pedido->metodo_pago === 'yape'
                 && $pedido->yape_comprobante
@@ -732,7 +731,7 @@ class AdminController extends Controller
             'precio' => ['required', 'numeric', 'min:0', 'max:999999.99'],
             'categoria' => ['required', 'string', 'max:50'],
             'stock' => ['nullable', 'integer', 'min:0', 'max:1000000'],
-            'imagen' => ['nullable', 'url', 'max:255'],
+            'imagen' => ['nullable', 'url', 'max:500'],
             'imagen_archivo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'options' => ['sometimes', 'array', 'max:20'],
             'options.*.name' => ['nullable', 'string', 'max:100'],
@@ -764,12 +763,19 @@ class AdminController extends Controller
 
     private function guardarImagen(Request $request): string
     {
-        $ruta = $request->file('imagen_archivo')->store('platos', 'public');
+        $archivo = $request->file('imagen_archivo');
 
-        if (! $ruta) {
-            throw new \RuntimeException('No se pudo guardar la imagen del plato.');
+        if (! $archivo) {
+            throw new \RuntimeException('No se recibió ninguna imagen.');
         }
 
-        return $ruta;
+        $subida = $archivo->storeOnCloudinary('punto-encuentro/platos');
+        $url = $subida->getSecurePath();
+
+        if (! $url) {
+            throw new \RuntimeException('No se pudo subir la imagen a Cloudinary.');
+        }
+
+        return $url;
     }
 }
