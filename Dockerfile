@@ -10,7 +10,7 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 WORKDIR /var/www/html
 COPY . .
 
-RUN composer install --no-dev --optimize-autoloader
+RUN composer update cloudinary-labs/cloudinary-laravel --no-dev --optimize-autoloader
 RUN npm install && npm run build
 
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
